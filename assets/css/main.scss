@@ -6,7 +6,8 @@
   /* Palette principale — basée sur la charte */
   --blue: #0000ff;            /* bleu signature */
   --blue-deep: #00009e;       /* bleu hover/active */
-  --cream: #ece7dc;           /* fond chaud, neutre */
+  --beige-doppio: #ece7dc;    /* beige Doppio d'origine — gardé pour mémoire */
+  --cream: #f9f7f2;           /* TEST beige plus clair (blanc testé : #ffffff) — beige d origine : var(--beige-doppio) */
   --cream-light: #f4f0e6;     /* fond clair (pages intérieures) */
   --terra: #c5774e;           /* accent terre cuite */
   --gold: #d4a056;            /* accent or sur fond bleu */

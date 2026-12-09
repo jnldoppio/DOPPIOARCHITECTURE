@@ -6,9 +6,10 @@
 
 .pj {
   --pj-gut: 12px;                 /* marge de page */
+  --pj-info-r: 34px;              /* retrait à droite du bloc texte (laisse la place de la barre) */
   --pj-col-l: 33.333vw;           /* début de la colonne photos */
   --pj-col-w: 26.5vw;             /* largeur de la colonne photos */
-  --pj-foot-h: 44px;
+  --pj-foot-h: 62px;
   --pj-title: clamp(2.4rem, 4.6vw, 6.2rem);
   --pj-plus: clamp(3.2rem, 4.4vw, 6.6rem);
 
@@ -21,7 +22,7 @@
 .pj-head {
   position: fixed;
   top: 0;
-  right: var(--pj-gut);
+  right: var(--pj-info-r);         /* aligné sur le bord droit du texte */
   left: calc(var(--pj-col-l) + var(--pj-col-w) + var(--pj-gut));
   z-index: 20;
   text-align: right;
@@ -178,12 +179,12 @@
 /* --- Infos du projet (toujours visibles) --- */
 .pj-info {
   position: fixed;
-  right: var(--pj-gut);
+  right: var(--pj-info-r);
   bottom: calc(var(--pj-foot-h) + var(--pj-gut));
   /* largeur = celle du titre du projet (mesurée en JS), sinon valeur par défaut */
   width: var(--pj-info-w, min(30rem, calc(100vw - var(--pj-col-l) - var(--pj-col-w) - var(--pj-gut) * 3)));
   max-height: calc(100vh - var(--pj-title) * 1.6 - var(--pj-foot-h) - var(--pj-gut) * 3);
-  overflow-y: auto;
+  overflow: hidden;                /* seul le texte long défile (une seule barre) */
   z-index: 10;
   font-size: 17px;
   line-height: 1.55;
@@ -210,10 +211,24 @@
   height: 0;                       /* hauteur animée en JS jusqu'à la place disponible */
   overflow: hidden;
   opacity: 0;
-  transition: height .8s cubic-bezier(.4, 0, .2, 1), opacity .6s ease;
+  margin-top: 0;
+  transition: height .8s cubic-bezier(.4, 0, .2, 1), margin-top .8s cubic-bezier(.4, 0, .2, 1), opacity .6s ease;
 }
-.pj--more .pj-more { opacity: 1; overflow-y: auto; }
-.pj-more-in > :first-child { margin-top: 1.4em; }
+/* écart fixe sous la ligne « Ville » : le texte défile et disparaît sous cette marge */
+.pj--more .pj-more { opacity: 1; overflow-y: auto; margin-top: 2.9em; }
+.pj-more-in > :first-child { margin-top: 0; }
+/* barre de défilement : la barre native est masquée, remplacée par un fil bleu
+   deux fois plus court, placé à droite du texte (.pj-sbar, piloté en JS) */
+.pj-more { scrollbar-width: none; }
+.pj-more::-webkit-scrollbar { display: none; }
+.pj-sbar {
+  position: fixed; z-index: 11; width: 3px;
+  background: var(--line);
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s ease;
+}
+.pj-sbar.is-on { opacity: 1; }
+.pj-sbar i { position: absolute; left: 0; right: 0; top: 0; background: var(--blue); }
 .pj-more p { margin: 0 0 1em; }
 .pj-more h2 {
   margin: 1.6em 0 .6em;
@@ -231,7 +246,7 @@
 .pj-foot {
   position: fixed;
   left: auto;
-  right: var(--pj-gut);
+  right: var(--pj-info-r);
   bottom: 0;
   /* même largeur que le bloc Infos : Précédent calé à gauche du texte,
      Infos au centre, Suivant à droite */
@@ -242,7 +257,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: end;
-  padding: 0 0 8px;
+  padding: 0 0 26px;               /* barre du bas décollée du bord */
 }
 .pj-back { justify-self: start; }
 .pj-more-toggle { justify-self: center; }
@@ -266,8 +281,15 @@
 .pj-more-toggle span:last-child { transform: translateY(-50%) rotate(90deg); }
 .pj--more .pj-foot .pj-more-toggle { transform: rotate(45deg); color: var(--blue); }
 /* Le + « respire » doucement pour inviter à cliquer (arrêté au survol et une fois ouvert) */
-@keyframes pj-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-.pj-foot .pj-more-toggle { animation: pj-pulse 2.4s ease-in-out infinite; }
+/* le + se repose, puis frétille légèrement toutes les 1,8 s pour inviter au clic */
+@keyframes pj-pulse {
+  0%, 68%, 100% { transform: rotate(0) scale(1); }
+  74% { transform: rotate(16deg) scale(1.18); }
+  81% { transform: rotate(-11deg) scale(1.08); }
+  88% { transform: rotate(6deg) scale(1.03); }
+  94% { transform: rotate(-2deg) scale(1); }
+}
+.pj-foot .pj-more-toggle { animation: pj-pulse 1.8s ease-in-out infinite; }
 .pj-foot .pj-more-toggle:hover,
 .pj--more .pj-foot .pj-more-toggle { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pj-foot .pj-more-toggle { animation: none; } }
@@ -303,7 +325,7 @@
   /* scène = le vide entre le + (à gauche) et le bloc infos (à droite) ; image centrée dedans */
   .pj--slide {
     --slide-l: calc(var(--pj-gut) + var(--pj-plus) + 3rem);
-    --slide-r: calc(var(--pj-gut) + var(--pj-info-w, 30rem) + 3rem);
+    --slide-r: calc(var(--pj-info-r) + var(--pj-info-w, 30rem) + 3rem);
   }
   .pj--slide .pj-photos {
     position: fixed;
@@ -338,7 +360,7 @@
     position: fixed;
     left: calc((var(--slide-l) + 100vw - var(--slide-r)) / 2);
     transform: translateX(-50%);
-    bottom: 8px;
+    bottom: 26px;
     margin: 0;
     font-size: 16px;
     line-height: 1.2;
@@ -388,7 +410,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(236, 231, 220, .97);
+  background: color-mix(in srgb, var(--cream) 97%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

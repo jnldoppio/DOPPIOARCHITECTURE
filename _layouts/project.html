@@ -109,7 +109,8 @@
         const inner = more.firstElementChild.scrollHeight;
         const maxH = parseFloat(getComputedStyle(info).maxHeight);
         if (!maxH) return inner;                       /* mobile : pas de plafond */
-        const used = info.scrollHeight - more.offsetHeight;
+        /* place prise par le reste du bloc, en comptant l'écart final sous « Ville » (2.9em) */
+        const used = info.scrollHeight - more.offsetHeight - parseFloat(getComputedStyle(more).marginTop) + 2.9 * parseFloat(getComputedStyle(info).fontSize);
         return Math.max(0, Math.min(inner, maxH - used));
       }
       function setMore(open) {
@@ -119,7 +120,31 @@
         moreBtn.setAttribute('aria-expanded', String(open));
         moreBtn.setAttribute('aria-label', open ? 'Replier le texte' : 'Lire le texte complet');
         if (open) info.scrollTop = 0;
+        if (!open) sbar.classList.remove('is-on');
       }
+
+      /* Barre de défilement du texte : toute la hauteur du texte, curseur bleu réduit de moitié */
+      const sbar = document.createElement('span'); sbar.className = 'pj-sbar'; sbar.innerHTML = '<i></i>';
+      body.appendChild(sbar);
+      const sthumb = sbar.firstChild;
+      function updBar() {
+        const on = body.classList.contains('pj--more') && !matchMedia('(max-width: 820px)').matches
+                   && more.scrollHeight > more.clientHeight + 2;
+        sbar.classList.toggle('is-on', on);
+        if (!on) return;
+        const r = more.getBoundingClientRect();
+        const track = r.height;
+        sbar.style.left = (r.left - 17) + 'px';   /* test : à gauche du texte (à droite : r.right + 14) */
+        sbar.style.top = r.top + 'px';
+        sbar.style.height = track + 'px';
+        const th = Math.max(16, track * more.clientHeight / more.scrollHeight / 2);   /* curseur deux fois plus court */
+        const max = more.scrollHeight - more.clientHeight;
+        sthumb.style.height = th + 'px';
+        sthumb.style.transform = 'translateY(' + ((track - th) * (max ? more.scrollTop / max : 0)) + 'px)';
+      }
+      more.addEventListener('scroll', updBar, { passive: true });
+      more.addEventListener('transitionend', updBar);
+      addEventListener('resize', updBar);
 
       /* Bloc infos (et barre du bas) à la largeur exacte du titre du projet */
       const title = document.querySelector('.pj-title');
