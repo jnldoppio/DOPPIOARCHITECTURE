@@ -1,0 +1,82 @@
+---
+---
+/* === DOPPIO — pages simples du système « + » (Contact, Agence…) ===
+   Contenu à gauche, sous le +. Quand le menu s'ouvre, le contenu est
+   poussé vers la droite par le panneau. */
+
+.pj-page { min-height: 100vh; overflow-x: hidden; }
+
+/* Largeur du panneau du menu (même calcul que dans project.scss) */
+.pj { --menu-w: calc(var(--pj-gut) + (100vw - 2 * var(--pj-gut)) * .3893); }
+
+/* Titre de la page (si affiché) : à gauche, sous le + */
+.pj-page .pj-title { font-size: clamp(2rem, 3.4vw, 4.6rem); }
+.pj-page .pj-head {
+  position: static;
+  padding: calc(var(--pj-plus) + var(--pj-gut) * 5) var(--pad-x) 0;
+  text-align: left;
+}
+
+.plus-body {
+  padding: clamp(2rem, 5vh, 3.5rem) var(--pad-x) 6rem;
+  transition: transform .75s cubic-bezier(.77, 0, .18, 1);
+}
+/* Page sans titre visible (ex. Contact) : contenu calé sous le + */
+.pj-page > .visually-hidden ~ .plus-body { padding-top: calc(var(--pj-plus) + var(--pj-gut) * 5); }
+
+/* Menu ouvert : le contenu (et le titre) glissent avec le panneau */
+.pj-page .pj-head { transition: transform .75s cubic-bezier(.77, 0, .18, 1); }
+@media (min-width: 821px) {
+  .pj--menu.pj-page .plus-body,
+  .pj--menu.pj-page .pj-head { transform: translateX(var(--menu-w)); }
+}
+
+/* --- Contact --- */
+.pj-page .contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 64rem;
+  padding: 0;
+  margin: 0;
+}
+.pj-page .contact-value { color: var(--ink); line-height: 1.5; }
+.pj-page .contact-value a { color: var(--blue); }
+.pj-page .contact-address { color: var(--blue); }
+.pj-page .contact-social { color: var(--blue); }
+/* Logo au-dessus des coordonnées, de la largeur du texte */
+.pj-page .contact-info { width: fit-content; max-width: 100%; }
+.pj-page .contact-logo {
+  display: block;
+  width: 0;            /* ne pèse pas sur la largeur du bloc… */
+  min-width: 100%;     /* …mais prend celle du texte */
+  height: auto;
+  margin-bottom: 5rem;
+}
+
+/* --- Page « libre » (ex. Agence) : garde sa propre mise en page --- */
+.pj-page.pj-page--free .plus-body,
+.pj-page.pj-page--free > .visually-hidden ~ .plus-body { padding: 0; max-width: none; }
+.pj-page--free .page-hero { padding-top: calc(var(--pj-plus) + var(--pj-gut) * 5); }
+
+/* Agence : textes en noir, un peu plus nourris
+   (le kit n'a Brandon/Futura qu'en 400 et 700 : léger épaississement) */
+.pj-page--free .page-title,
+.pj-page--free .page-content h2,
+.pj-page--free .page-content h3 { color: var(--ink); }
+.pj-page--free .page-content p { color: var(--ink); -webkit-text-stroke: .012em currentColor; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  .pj-page .pj-head { padding: calc(var(--pj-plus) + var(--pj-gut) * 2) var(--pj-gut) 0; }
+  .plus-body { padding: 1.5rem var(--pj-gut) 4rem; }
+  .pj-page > .visually-hidden ~ .plus-body { padding-top: calc(var(--pj-plus) + var(--pj-gut) * 3); }
+  .pj-page .contact-grid { grid-template-columns: 1fr; }
+}

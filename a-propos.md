@@ -1,11 +1,12 @@
 ---
-layout: default
+layout: plus
 title: À propos
+hide_title: true
+free_layout: true
 permalink: /a-propos/
 ---
 
 <section class="page-hero">
-  <span class="eyebrow">Le studio</span>
   <h1 class="page-title">Une architecture<br>fondée sur l'écoute,<br>la rigueur, le détail.</h1>
 </section>
 

@@ -54,6 +54,7 @@ exclude:
   - vendor
   - node_modules
   - _brand
+  - apercu-local.bat
 
 # Navigation principale (le logo en haut à gauche sert de retour à l'accueil)
 nav:
@@ -66,5 +67,5 @@ nav:
 
 # Réseaux / contact (à compléter)
 social:
-  instagram: ""
-  linkedin: ""
+  instagram: "https://www.instagram.com/doppio_architecture/"
+  linkedin: "https://www.linkedin.com/company/doppio-architecture"

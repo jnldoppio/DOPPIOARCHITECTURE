@@ -1,0 +1,12 @@
+{% comment %} Dissuade l'enregistrement des images et de la vidéo : pas de clic droit, pas de glisser-déposer, pas de menu « enregistrer » au toucher long. {% endcomment %}
+<script>
+  (function () {
+    const sel = 'img, video, .work-img, .pj-lb';
+    document.addEventListener('contextmenu', e => { if (e.target.closest(sel)) e.preventDefault(); });
+    document.addEventListener('dragstart', e => { if (e.target.closest(sel)) e.preventDefault(); });
+    document.querySelectorAll('video').forEach(v => {
+      v.setAttribute('controlsList', 'nodownload noplaybackrate');
+      v.disablePictureInPicture = true;
+    });
+  })();
+</script>

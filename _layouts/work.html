@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if site.maintenance %}{{ site.title }} — Site en construction{% else %}{{ page.title }} — {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ site.description }}">
+  {% if site.maintenance %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  {% seo title=false %}
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/work.css' | relative_url }}">
+  <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Mulish:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/logo-symbol.svg' | relative_url }}">
+</head>
+
+{% if site.maintenance %}
+<body class="page-maintenance">
+  {% include maintenance.html %}
+</body>
+{% else %}
+
+{% assign projects = site.projects | sort: "year" | reverse %}
+
+<body class="pj pj-work">
+
+  <!-- Bouton + / × -->
+  <button class="pj-toggle" aria-expanded="false" aria-controls="pj-menu" aria-label="Ouvrir le sommaire">
+    <span></span><span></span>
+  </button>
+
+  <!-- Sommaire -->
+  {% include menu.html %}
+  {% include protect-images.html %}
+
+  <!-- Image du projet survolé (colonne de gauche) -->
+  <div class="work-preview" aria-hidden="true">
+    {% for p in projects %}
+      {% if p.cover and p.cover != "" %}
+        {% assign img = p.cover %}
+      {% elsif p.gallery and p.gallery.size > 0 %}
+        {% assign img = p.gallery[0] %}
+      {% else %}
+        {% assign img = nil %}
+      {% endif %}
+      <div class="work-img{% unless img %} work-img--empty{% endunless %}" data-i="{{ forloop.index0 }}"{% if img %} style="background-image: url('{{ img | relative_url }}');"{% endif %}></div>
+    {% endfor %}
+  </div>
+
+  <!-- Liste des projets -->
+  <!-- Légende du projet survolé (résumé), en bas, en bleu -->
+  <div class="work-captions" aria-hidden="true">
+    {% for p in projects %}{% if p.summary and p.summary != "" %}<p class="work-cap" data-i="{{ forloop.index0 }}">{{ p.summary }}</p>{% endif %}{% endfor %}
+  </div>
+
+  <main class="work-list">
+    <h1 class="visually-hidden">{{ page.title }}</h1>
+    <ul>
+      {% for p in projects %}
+        <li><a href="{{ p.url | relative_url }}" data-i="{{ forloop.index0 }}" data-label="{{ p.title | escape }}"><span>{{ p.title }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </main>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const toggle = document.querySelector('.pj-toggle');
+      const menu = document.getElementById('pj-menu');
+      function setMenu(open) {
+        body.classList.toggle('pj--menu', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Fermer le sommaire' : 'Ouvrir le sommaire');
+        menu.setAttribute('aria-hidden', String(!open));
+      }
+      toggle.addEventListener('click', () => setMenu(!body.classList.contains('pj--menu')));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+      // Survol : le titre passe en bleu (CSS) et l'image du projet apparaît
+      const imgs = document.querySelectorAll('.work-img');
+      const caps = document.querySelectorAll('.work-cap');
+      function show(i) {
+        imgs.forEach(el => el.classList.toggle('is-on', el.dataset.i === i));
+        caps.forEach(el => el.classList.toggle('is-on', el.dataset.i === i));
+      }
+      document.querySelectorAll('.work-list a').forEach(a => {
+        a.addEventListener('mouseenter', () => show(a.dataset.i));
+        a.addEventListener('focus', () => show(a.dataset.i));
+        a.addEventListener('mouseleave', () => show(null));
+        a.addEventListener('blur', () => show(null));
+      });
+    })();
+  </script>
+</body>
+{% endif %}
+</html>

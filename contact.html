@@ -1,24 +1,25 @@
 ---
-layout: default
+layout: plus
 title: Contact
+hide_title: true
 permalink: /contact/
 ---
 
-<section class="page-hero">
-  <h1 class="page-title">Contact</h1>
-</section>
-
 <div class="contact-grid">
   <div class="contact-info">
+    <img class="contact-logo" src="{{ '/assets/images/logo-carre.svg' | relative_url }}" alt="Doppio Architecture">
     <div class="contact-block">
-      <span class="contact-label">Email</span>
       <p class="contact-value" style="margin: 0;">
         <a href="mailto:hello@doppioarchitecture.com">hello@doppioarchitecture.com</a>
       </p>
     </div>
     <div class="contact-block">
-      <span class="contact-label">Adresse</span>
-      <p class="contact-value" style="margin: 0;">Lille — Strasbourg — Caen</p>
+      <p class="contact-value contact-address" style="margin: 0;">200 rue du Faubourg de Roubaix<br>59800 Lille</p>
+    </div>
+    <div class="contact-block">
+      <p class="contact-value contact-social" style="margin: 0;">
+        <a href="{{ site.social.instagram }}" target="_blank" rel="noopener">Instagram</a> / <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
     </div>
   </div>
 
