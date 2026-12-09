@@ -23,7 +23,10 @@
 </body>
 {% else %}
 
-{% assign projects = site.projects | sort: "year" | reverse %}
+{% comment %} années les plus récentes d'abord ; dans une même année, ordre des fichiers (01, 02, 03…) {% endcomment %}
+{% assign groups = site.projects | sort: "path" | group_by: "year" | sort: "name" | reverse %}
+{% assign projects = "" | split: "" %}
+{% for g in groups %}{% assign projects = projects | concat: g.items %}{% endfor %}
 
 <body class="pj pj-work">
 

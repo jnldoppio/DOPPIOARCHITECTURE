@@ -175,6 +175,13 @@
 .pj-ph--tall   { aspect-ratio: 2 / 3; }
 .pj-ph--wide   { aspect-ratio: 3 / 2; }
 .pj-ph--square { aspect-ratio: 1 / 1; }
+.pj-ph { position: relative; }
+.pj-ph span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: rgba(0,0,0,.35);
+}
+/* en mode « une image à la fois », l'emplacement se cale au centre de la scène */
+.pj--slide .pj-photos figure.pj-ph { margin: auto; height: 80%; width: auto; max-width: 100%; }
 
 /* --- Infos du projet (toujours visibles) --- */
 .pj-info {
@@ -501,3 +508,58 @@
 @media (prefers-reduced-motion: reduce) {
   .pj-info, .pj-menu a { transition: none !important; }
 }
+
+/* --- Titre remplacé par le logo (page agence) : logo à la largeur du texte --- */
+.pj--logo {
+  --pj-info-w: min(30rem, 32vw);
+  --pj-title: calc(var(--pj-info-w) * .7778 / 1.6);   /* hauteur du logo (ratio du SVG) pour le calcul de place du texte */
+}
+/* logo en longueur (celui de l'accueil, sur la vidéo) : texte plus large */
+.pj--logo-long {
+  --pj-info-w: min(42rem, 40vw);
+  --pj-title: calc(var(--pj-info-w) * .295 / 1.6 + var(--pj-gut));
+}
+.pj--logo-long .pj-title--logo { padding-top: calc(var(--pj-gut) * 2); }
+.pj-title--logo { line-height: 0; }
+.pj-title--logo img { display: block; width: var(--pj-info-w); height: auto; margin-left: auto; }
+@media (max-width: 820px) {
+  .pj-title--logo img { width: min(60vw, 18rem); }
+}
+
+/* --- Vidéo d'ouverture plein écran (page projet avec intro_video) --- */
+.pj-intro {
+  position: fixed; z-index: 5;                /* au-dessus des photos, sous le titre, les textes et le + */
+  inset: 0;                                    /* plein écran (bande beige testée : top 12vh) */
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; pointer-events: none;
+  transition: opacity 1s ease;
+}
+.pj--intro .pj-intro { opacity: 1; }
+.pj--intro .pj-photos, .pj--intro .pj-slide-count { opacity: 0; }
+.pj-photos, .pj-slide-count { transition: opacity .8s ease .2s; }
+@media (max-width: 820px) { .pj-intro { display: none; } .pj--intro .pj-photos { opacity: 1; } }
+/* textes lisibles sur la vidéo : blancs pendant l'ouverture, puis retour au noir */
+.pj-info, .pj-info dt, .pj-foot a, .pj-slide-count { transition: color .8s ease; }
+.pj--intro .pj-info, .pj--intro .pj-info dt, .pj--intro .pj-foot a { color: #fff; text-shadow: 0 0 12px rgba(0, 0, 0, .35); }
+.pj--intro .pj-facts div { border-color: rgba(255, 255, 255, .5); }
+
+/* Flèche « défiler » pendant la vidéo d'ouverture (même dessin que la page agence) */
+.pj-hint {
+  position: fixed; z-index: 12; left: 50%; bottom: 26px;
+  margin: 0; line-height: 0; color: #0000ff;
+  transform: translateX(-50%);
+  opacity: 0; pointer-events: none;
+  transition: opacity .6s ease;
+}
+.pj--intro .pj-hint { opacity: 1; animation: pj-bob 1.8s ease-in-out infinite; }
+.pj-hint svg { display: block; width: 26px; height: auto; overflow: visible; fill: none; stroke: currentColor;
+  stroke-width: 12.3; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; }   /* trait ≈ 4 px, comme la croix */
+@keyframes pj-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+@media (prefers-reduced-motion: reduce) { .pj--intro .pj-hint { animation: none; } }
+@media (max-width: 820px) { .pj-hint { display: none; } }
+
+/* Pages sans photos (contact) et sans texte long : pas de colonne centrale, pas de + infos */
+.pj--nophotos .pj-photos, .pj--nophotos .pj-slide-count { display: none; }
+.pj--notext .pj-more-toggle, .pj--notext .pj-more, .pj--notext .pj-sbar { visibility: hidden; }
+.pj-facts a { color: var(--blue); text-decoration: none; }
+.pj-facts a:hover { text-decoration: underline; }

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if site.maintenance %}{{ site.title }} — Site en construction{% else %}{{ page.title }} — {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ page.summary | default: site.description }}">
+  {% if site.maintenance %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  {% seo title=false %}
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/agence.css' | relative_url }}">
+  <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Mulish:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/logo-symbol.svg' | relative_url }}">
+</head>
+
+{% if site.maintenance %}
+<body class="page-maintenance">
+  {% include maintenance.html %}
+</body>
+{% else %}
+
+{% comment %}
+  Page agence « défilée » : vidéo plein écran + grand logo par-dessus.
+  En défilant, le logo rétrécit et se loge en haut à droite (bande du +),
+  la vidéo s'efface progressivement et le texte de présentation monte au centre.
+{% endcomment %}
+<body class="pj ag">
+
+  <!-- Vidéo de fond -->
+  <video class="ag-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
+    <source src="{{ page.video | default: '/assets/videos/DOPPIO_PML_Stabilise.mp4' | relative_url }}" type="video/mp4">
+  </video>
+
+  <!-- Logo : grand au centre, puis réduit dans la bande haute -->
+  <h1 class="ag-logo"><img src="{{ '/assets/images/logo-mask.svg' | relative_url }}" alt="{{ page.title }}"></h1>
+
+  <!-- Bouton + / × et sommaire -->
+  <button class="pj-toggle" aria-expanded="false" aria-controls="pj-menu" aria-label="Ouvrir le sommaire">
+    <span></span><span></span>
+  </button>
+  {% include menu.html %}
+  {% include protect-images.html %}
+
+  <!-- Invitation à défiler -->
+  <p class="ag-hint" aria-hidden="true"><svg viewBox="0 0 80 100" focusable="false"><path d="M40 4v86M6 56l34 34 34-34"/></svg></p>
+
+  <!-- Texte de présentation, au centre, par-dessus la vidéo -->
+  <main class="ag-text">
+    {% if page.summary %}<p class="ag-lead">{{ page.summary }}</p>{% endif %}
+    {% if page.facts %}
+    <dl class="pj-facts ag-facts">
+      {% for f in page.facts %}<div><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+    <div class="ag-body">{{ content }}</div>
+  </main>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const toggle = document.querySelector('.pj-toggle');
+      const menu = document.getElementById('pj-menu');
+      const logo = document.querySelector('.ag-logo');
+      const video = document.querySelector('.ag-video');
+      const hint = document.querySelector('.ag-hint');
+
+      /* Menu + */
+      function setMenu(open) {
+        body.classList.toggle('pj--menu', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Fermer le sommaire' : 'Ouvrir le sommaire');
+        menu.setAttribute('aria-hidden', String(!open));
+      }
+      toggle.addEventListener('click', () => setMenu(!body.classList.contains('pj--menu')));
+      addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+      /* Logo : dessiné à sa grande taille de départ (net), puis réduit par transformation
+         jusqu'à la bande du +, en haut à droite. */
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const img = logo.querySelector('img');
+      const RATIO = 189.26 / 641.65;                      /* hauteur / largeur du logo */
+      let g = null;
+      function measure() {
+        const W0 = Math.min(innerWidth * .86, innerHeight * .8 / RATIO);
+        img.style.width = W0 + 'px';
+        const tr = toggle.getBoundingClientRect();
+        const infoR = parseFloat(getComputedStyle(body).getPropertyValue('--pj-info-r')) || 34;
+        const Hf = tr.height, Wf = Hf / RATIO;
+        g = {
+          x0: (innerWidth - W0) / 2, y0: (innerHeight - W0 * RATIO) / 2,
+          x1: innerWidth - infoR - Wf, y1: tr.top,
+          s1: Wf / W0
+        };
+        update();
+      }
+      function update() {
+        if (!g) return;
+        const t = Math.min(1, Math.max(0, scrollY / (innerHeight * .5)));   /* transition plus courte */
+        const k = ease(t);
+        logo.style.transform = 'translate(' + lerp(g.x0, g.x1, k) + 'px,' + lerp(g.y0, g.y1, k) + 'px) scale(' + lerp(1, g.s1, k) + ')';
+        const tv = Math.min(1, Math.max(0, scrollY / (innerHeight * .6)));
+        video.style.opacity = String(lerp(1, .12, tv));
+        hint.style.opacity = String(1 - Math.min(1, scrollY / 100));
+      }
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', measure);
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(measure);
+      if (img.complete) measure(); else img.addEventListener('load', measure);
+    })();
+  </script>
+</body>
+{% endif %}
+</html>

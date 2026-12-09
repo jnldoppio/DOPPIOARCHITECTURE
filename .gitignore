@@ -7,3 +7,15 @@ Gemfile.lock
 .DS_Store
 Thumbs.db
 node_modules/
+
+# notes et restes de tests, à ne pas publier
+_brand/PROJET_CLAUDE_instructions.md
+_brand/plus-block.txt
+_includes/toggle-logo.html
+
+# vidéos sources (trop lourdes pour le site)
+assets/videos/*-original.mp4
+
+# vidéos pas encore utilisées sur le site (à convertir avant usage)
+assets/videos/DOPPIO CLM.mp4
+assets/videos/DOPPIO PML CUISINE.mp4

@@ -1,60 +1,42 @@
 ---
-layout: plus
-title: À propos
-hide_title: true
-free_layout: true
+layout: project
+title: "Agence Doppio"
+title_logo: long         # titre remplacé par le logo en longueur (celui de l'accueil) ; true = logo carré
+gallery_mode: slide        # une image à la fois, comme les pages projets
 permalink: /a-propos/
+more_open: true          # texte long déplié à l'ouverture
+summary: "Studio d'architecture indépendant installé à Lille, porté par deux architectes associés."
+# liens de la barre du bas (à la place de Précédent / Suivant)
+foot_prev: { label: "Projets", url: "/projets/" }
+foot_next: { label: "Contact", url: "/contact/" }
+# Photos des locaux : déposer les fichiers dans assets/images/agence/ puis les lister ici
+# gallery:
+#   - /assets/images/agence/01.jpg
+#   - /assets/images/agence/02.jpg
 ---
 
-<section class="page-hero">
-  <h1 class="page-title">Une architecture<br>fondée sur l'écoute,<br>la rigueur, le détail.</h1>
-</section>
+Doppio Architecture conçoit des projets résidentiels, tertiaires et culturels. Notre démarche s'appuie sur une écoute attentive du lieu et de ses usages, afin de proposer des réponses justes plutôt que spectaculaires.
 
-<div class="page-content">
+## Méthode
 
-<p>
-Doppio Architecture est un studio indépendant qui conçoit des projets
-résidentiels, tertiaires et culturels. Notre démarche s'appuie sur une
-écoute attentive du lieu et de ses usages, afin de proposer des réponses
-justes plutôt que spectaculaires.
-</p>
+Nous travaillons à toutes les échelles, de la maison individuelle à l'aménagement intérieur, en passant par la rénovation. Chaque projet suit un processus en quatre temps :
 
-<h2>Méthode</h2>
+**Écoute** — comprendre les besoins, les contraintes et le contexte. Cette première étape conditionne tout le projet.
 
-<p>
-Nous travaillons à toutes les échelles, de la maison individuelle à
-l'aménagement intérieur, en passant par la rénovation patrimoniale.
-Chaque projet suit un processus en quatre temps&nbsp;:
-</p>
+**Étude** — analyser le site, la lumière, les flux, les matières. Identifier les leviers et les opportunités du lieu.
 
-<h3>Écoute</h3>
-<p>Comprendre les besoins, les contraintes et le contexte. Cette première étape conditionne tout le projet.</p>
+**Conception** — proposer des solutions claires et réalistes, en dialogue continu avec le client.
 
-<h3>Étude</h3>
-<p>Analyser le site, la lumière, les flux, les matières. Identifier les leviers et les opportunités du lieu.</p>
+**Chantier** — accompagner jusqu'à la livraison, dans le détail. Veiller à la qualité d'exécution et à la fidélité au projet.
 
-<h3>Conception</h3>
-<p>Proposer des solutions claires et réalistes, en dialogue continu avec la maîtrise d'ouvrage.</p>
+## Compétences
 
-<h3>Chantier</h3>
-<p>Accompagner jusqu'à la livraison, dans le détail. Veiller à la qualité d'exécution et à la fidélité au projet.</p>
+Conception architecturale · Rénovation · Aménagement intérieur · Maîtrise d'œuvre complète · Conseil et études de faisabilité · BIM.
 
-<h2>Compétences</h2>
+## L'équipe
 
-<p>
-Conception architecturale · Rénovation et restauration · Aménagement intérieur ·
-Maîtrise d'œuvre complète · Conseil et études de faisabilité · BIM.
-</p>
+Le studio est porté par Anna Gascoin-Durlinger et Jean Lepetit, architectes associés.
 
-<h2>L'équipe</h2>
+<!-- À compléter : présentation plus détaillée des associés -->
 
-<p>
-Le studio est porté par <strong>Anna Gascoin-Durlinger</strong> et <strong>Jean Lepetit</strong>,
-architectes associés. <em>Compléter ici une présentation plus détaillée des associés.</em>
-</p>
-
-<blockquote>
-Pour toute demande de collaboration ou d'information, <a href="{{ '/contact/' | relative_url }}">contactez-nous</a>.
-</blockquote>
-
-</div>
+Pour toute demande de collaboration ou d'information, [contactez-nous]({{ '/contact/' | relative_url }}).

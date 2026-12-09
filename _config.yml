@@ -55,6 +55,7 @@ exclude:
   - node_modules
   - _brand
   - apercu-local.bat
+  - envoyer.bat
 
 # Navigation principale (le logo en haut à gauche sert de retour à l'accueil)
 nav:

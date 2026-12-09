@@ -1,0 +1,41 @@
+---
+layout: plus
+title: Contact
+hide_title: true
+permalink: /contact/
+---
+
+<div class="contact-grid">
+  <div class="contact-info">
+    <img class="contact-logo" src="{{ '/assets/images/logo-carre.svg' | relative_url }}" alt="Doppio Architecture">
+    <div class="contact-block">
+      <p class="contact-value" style="margin: 0;">
+        <a href="mailto:hello@doppioarchitecture.com">hello@doppioarchitecture.com</a>
+      </p>
+    </div>
+    <div class="contact-block">
+      <p class="contact-value contact-address" style="margin: 0;">200 rue du Faubourg de Roubaix<br>59800 Lille</p>
+    </div>
+    <div class="contact-block">
+      <p class="contact-value contact-social" style="margin: 0;">
+        <a href="{{ site.social.instagram }}" target="_blank" rel="noopener">Instagram</a> / <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </div>
+  </div>
+
+  <form class="contact-form" action="https://formspree.io/f/VOTRE_ID" method="POST">
+    <label for="name">Nom</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="subject">Sujet</label>
+    <input type="text" id="subject" name="subject">
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" required></textarea>
+
+    <button type="submit">Envoyer</button>
+  </form>
+</div>

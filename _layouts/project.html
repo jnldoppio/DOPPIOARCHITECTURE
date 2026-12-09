@@ -27,13 +27,22 @@
 {% assign prev_p = page.previous | default: projects.last %}
 {% assign next_p = page.next | default: projects.first %}
 
-<body class="pj{% if page.gallery_mode == "slide" or page.gallery_mode == "cover" %} pj--slide{% endif %}{% if page.gallery_mode == "cover" %} pj--cover{% endif %}">
+{% assign has_text = content | strip_html | strip | size %}
+<body class="pj{% if page.hide_photos %} pj--nophotos{% endif %}{% if has_text == 0 %} pj--notext{% endif %}{% if page.intro_video %} pj--intro pj--has-intro{% endif %}{% if page.title_logo %} pj--logo{% if page.title_logo == 'long' %} pj--logo-long{% endif %}{% endif %}{% if page.gallery_mode == "slide" or page.gallery_mode == "cover" %} pj--slide{% endif %}{% if page.gallery_mode == "cover" %} pj--cover{% endif %}">
 
   <!-- Nom du projet : en haut à droite -->
   <header class="pj-head">
-    <h1 class="pj-title">{{ page.title }}</h1>
+    {% if page.title_logo %}<h1 class="pj-title pj-title--logo"><img src="{% if page.title_logo == 'long' %}{{ '/assets/images/logo-mask.svg' | relative_url }}{% else %}{{ '/assets/images/logo.svg' | relative_url }}{% endif %}" alt="{{ page.title }}"></h1>{% else %}<h1 class="pj-title">{{ page.title }}</h1>{% endif %}
   </header>
 
+{% if page.intro_video %}
+  <!-- Vidéo d'ouverture plein écran : s'efface au premier défilement, puis les photos défilent -->
+  <video class="pj-intro" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
+    <source src="{{ page.intro_video | relative_url }}" type="video/mp4">
+  </video>
+  <!-- Flèche : invitation à défiler (disparaît avec la vidéo) -->
+  <p class="pj-hint" aria-hidden="true"><svg viewBox="0 0 80 100" focusable="false"><path d="M40 4v86M6 56l34 34 34-34"/></svg></p>
+{% endif %}
   <!-- Bouton + / × -->
   <button class="pj-toggle" aria-expanded="false" aria-controls="pj-menu" aria-label="Ouvrir le sommaire">
     <span></span><span></span>
@@ -47,11 +56,16 @@
   <aside class="pj-info" id="pj-info">
     {% if page.summary and page.summary != "" %}<p class="pj-info-summary">{{ page.summary }}</p>{% endif %}
     <dl class="pj-facts">
+      {% if page.facts %}
+        {% comment %} fiche libre (page agence…) : liste de { label, value } {% endcomment %}
+        {% for f in page.facts %}<div><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>{% endfor %}
+      {% else %}
       {% if page.client and page.client != "" %}<div><dt>Client</dt><dd>{{ page.client }}</dd></div>{% endif %}
       {% if page.mission and page.mission != "" %}<div><dt>Mission</dt><dd>{{ page.mission }}</dd></div>{% endif %}
       {% if page.budget and page.budget != "" %}<div><dt>Budget</dt><dd>{{ page.budget }}</dd></div>{% endif %}
       {% if page.surface and page.surface != "" %}<div><dt>Superficie</dt><dd>{{ page.surface }}</dd></div>{% endif %}
       {% if page.location and page.location != "" %}<div><dt>Ville</dt><dd>{{ page.location }}{% if page.year %}, {{ page.year }}{% endif %}</dd></div>{% endif %}
+      {% endif %}
     </dl>
     <div class="pj-more" id="pj-more" aria-hidden="true"><div class="pj-more-in">{{ content }}</div></div>
   </aside>
@@ -64,10 +78,10 @@
       {% endfor %}
     {% else %}
       {% comment %} Emplacements tant que les photos ne sont pas fournies {% endcomment %}
-      <figure class="pj-ph pj-ph--tall"></figure>
-      <figure class="pj-ph pj-ph--wide"></figure>
-      <figure class="pj-ph pj-ph--tall"></figure>
-      <figure class="pj-ph pj-ph--square"></figure>
+      <figure class="pj-ph pj-ph--tall"><span>Photo à venir</span></figure>
+      <figure class="pj-ph pj-ph--wide"><span>Photo à venir</span></figure>
+      <figure class="pj-ph pj-ph--tall"><span>Photo à venir</span></figure>
+      <figure class="pj-ph pj-ph--square"><span>Photo à venir</span></figure>
     {% endif %}
   </main>
 
@@ -84,9 +98,9 @@
 
   <!-- Barre du bas -->
   <footer class="pj-foot">
-    <a class="pj-back" href="{{ prev_p.url | relative_url }}">Précédent</a>
+    {% if page.foot_prev %}<a class="pj-back" href="{{ page.foot_prev.url | relative_url }}">{{ page.foot_prev.label }}</a>{% else %}<a class="pj-back" href="{{ prev_p.url | relative_url }}">Précédent</a>{% endif %}
     <button class="pj-more-toggle" aria-expanded="false" aria-controls="pj-more" aria-label="Lire le texte complet"><span></span><span></span></button>
-    <a class="pj-next" href="{{ next_p.url | relative_url }}">Suivant</a>
+    {% if page.foot_next %}<a class="pj-next" href="{{ page.foot_next.url | relative_url }}">{{ page.foot_next.label }}</a>{% else %}<a class="pj-next" href="{{ next_p.url | relative_url }}">Suivant</a>{% endif %}
   </footer>
 
   <script>
@@ -150,6 +164,7 @@
       const title = document.querySelector('.pj-title');
       function fitInfo() {
         if (matchMedia('(max-width: 820px)').matches) { body.style.removeProperty('--pj-info-w'); return; }
+        if (body.classList.contains('pj--logo')) return;   /* page avec logo : largeur fixée en CSS */
         const r = document.createRange(); r.selectNodeContents(title);
         const w = r.getBoundingClientRect().width;
         if (w) body.style.setProperty('--pj-info-w', Math.max(w, 280) + 'px');
@@ -160,7 +175,10 @@
 
       toggle.addEventListener('click', () => setMenu(!body.classList.contains('pj--menu')));
       moreBtn.addEventListener('click', () => setMore(!body.classList.contains('pj--more')));
-      /* Mode « une image à la fois » : la molette (ou ↑ ↓, ou un glissé) passe d'une image à l'autre */
+{% if page.more_open %}
+      /* texte long déplié d'office (page agence) */
+      addEventListener('load', () => { setMore(true); setTimeout(updBar, 900); });
+{% endif %}      /* Mode « une image à la fois » : la molette (ou ↑ ↓, ou un glissé) passe d'une image à l'autre */
       const slide = body.classList.contains('pj--slide');
       const cover = body.classList.contains('pj--cover');
       const figs = [...document.querySelectorAll('.pj-photos figure')];
@@ -178,6 +196,17 @@
         });
         if (sCount) sCount.textContent = (si + 1) + ' / ' + figs.length;
       }
+      /* vidéo d'ouverture : le premier pas vers l'avant l'efface, revenir avant la 1re photo la rappelle */
+      const introV = document.querySelector('.pj-intro');
+      function setIntro(on) {
+        body.classList.toggle('pj--intro', on);
+        if (introV) { if (on) introV.play().catch(() => {}); else setTimeout(() => { if (!body.classList.contains('pj--intro')) introV.pause(); }, 1000); }
+      }
+      function step(d) {
+        if (introV && body.classList.contains('pj--intro')) { if (d > 0) setIntro(false); return; }
+        if (introV && si === 0 && d < 0) { setIntro(true); return; }
+        go(si + d);
+      }
       if (slide) {
         go(0);
         addEventListener('wheel', e => {
@@ -187,7 +216,7 @@
           if (lock) return;
           acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
           if (Math.abs(acc) < 30) return;
-          go(si + (acc > 0 ? 1 : -1)); acc = 0; lock = true;
+          step(acc > 0 ? 1 : -1); acc = 0; lock = true;
           setTimeout(() => { lock = false; }, 650);
         }, { passive: false });
         let ty = null, tx = null;
@@ -196,7 +225,7 @@
           if (!slideOn() || ty === null) return;
           const dy = ty - e.changedTouches[0].clientY, dx = tx - e.changedTouches[0].clientX;
           const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-          if (Math.abs(d) > 40) go(si + (d > 0 ? 1 : -1)); ty = tx = null;
+          if (Math.abs(d) > 40) step(d > 0 ? 1 : -1); ty = tx = null;
         });
       }
 
@@ -233,10 +262,10 @@
         }
         if (e.key === 'Escape') { setMenu(false); setMore(false); }
         if (slideOn() && !body.classList.contains('pj--menu')) {
-          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(si + 1); return; }
-          if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(si - 1); return; }
-          if (cover && e.key === 'ArrowRight') { go(si + 1); return; }
-          if (cover && e.key === 'ArrowLeft') { go(si - 1); return; }
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); return; }
+          if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); step(-1); return; }
+          if (cover && e.key === 'ArrowRight') { step(1); return; }
+          if (cover && e.key === 'ArrowLeft') { step(-1); return; }
         }
         if (body.classList.contains('pj--menu')) return;
         if (e.key === 'ArrowRight') location.href = document.querySelector('.pj-next').href;
