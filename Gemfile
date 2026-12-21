@@ -15,3 +15,9 @@ platforms :mingw, :x64_mingw, :mswin, :jruby do
 end
 
 gem "webrick", "~> 1.8"
+
+# Ruby 3.4+ / 4.0 : ces bibliothèques ne sont plus livrées d'office avec Ruby
+gem "bigdecimal"
+gem "csv"
+gem "base64"
+gem "logger"

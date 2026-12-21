@@ -23,7 +23,7 @@
   will-change: transform;
   pointer-events: none;
 }
-.ag-logo img { display: block; height: auto; width: 86vw; }
+.ag-logo svg { display: block; height: auto; width: 86vw; }
 
 /* Invitation à défiler, en bas au centre */
 .ag-hint {
@@ -64,3 +64,32 @@
   .ag-text { padding-top: 95vh; font-size: 16px; }
   .ag-lead { font-size: 19px; }
 }
+
+/* la vidéo et la flèche invitent au clic */
+.ag { cursor: pointer; }   /* clic : dérouler / revenir à la vidéo */
+.ag .ag-text > *, .ag .pj-menu { cursor: auto; }
+.ag-hint { pointer-events: auto; }
+
+/* barre native masquée : remplacée par le fil bleu (.pj-sbar) à gauche du texte */
+html:has(body.ag) { scrollbar-width: none; }
+html:has(body.ag)::-webkit-scrollbar { display: none; }
+
+/* Fondu entre l'accueil et la page Doppio (navigateurs récents : Chrome, Edge, Safari 18+).
+   Les deux pages l'activent ; le logo étant au même endroit des deux côtés, il reste immobile
+   pendant que les vidéos se fondent l'une dans l'autre. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: ease; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Contact sous le logo rétréci (en haut à droite) */
+.ag-contact {
+  position: fixed; z-index: 20;     /* position et largeur = celles du logo rétréci (JS) */
+  display: flex; flex-direction: column; align-items: stretch; gap: .35em;
+  margin: 0; font-style: normal; font-size: 18px; line-height: 1.35; text-align: right;
+  color: var(--blue); opacity: 0; pointer-events: none;
+  cursor: auto;
+}
+.ag-contact a { color: var(--blue); text-decoration: none; }
+.ag-contact a:hover { text-decoration: underline; }
+@media (max-width: 820px) { .ag-contact { font-size: 14px; } }

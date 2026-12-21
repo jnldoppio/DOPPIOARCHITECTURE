@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Mulish:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/logo-symbol.svg' | relative_url }}">
+  <style>@view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: ease; }</style>   <!-- fondu doux avec l'accueil -->
 </head>
 
 {% if site.maintenance %}
@@ -29,6 +30,7 @@
 {% for g in groups %}{% assign projects = projects | concat: g.items %}{% endfor %}
 
 <body class="pj pj-work">
+  {% include from-home.html %}
 
   <!-- Bouton + / × -->
   <button class="pj-toggle" aria-expanded="false" aria-controls="pj-menu" aria-label="Ouvrir le sommaire">

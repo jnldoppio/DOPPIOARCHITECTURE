@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% if site.maintenance %}{{ site.title }} — Site en construction{% else %}{{ page.title }} — {{ site.title }}{% endif %}</title>
-  <meta name="description" content="{{ page.summary | default: site.description }}">
+  <meta name="description" content="{{ page.summary | default: site.description | strip_html }}">
   {% if site.maintenance %}<meta name="robots" content="noindex,nofollow">{% endif %}
   {% seo title=false %}
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
+  <style>@view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: ease; }</style>   <!-- fondu doux avec l'accueil -->
   <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +29,8 @@
 {% assign next_p = page.next | default: projects.first %}
 
 {% assign has_text = content | strip_html | strip | size %}
-<body class="pj{% if page.hide_photos %} pj--nophotos{% endif %}{% if has_text == 0 %} pj--notext{% endif %}{% if page.intro_video %} pj--intro pj--has-intro{% endif %}{% if page.title_logo %} pj--logo{% if page.title_logo == 'long' %} pj--logo-long{% endif %}{% endif %}{% if page.gallery_mode == "slide" or page.gallery_mode == "cover" %} pj--slide{% endif %}{% if page.gallery_mode == "cover" %} pj--cover{% endif %}">
+<body class="pj{% if page.hide_foot %} pj--nofoot{% endif %}{% if page.hide_photos %} pj--nophotos{% endif %}{% if has_text == 0 %} pj--notext{% endif %}{% if page.intro_video %} pj--intro pj--has-intro{% endif %}{% if page.title_logo %} pj--logo{% if page.title_logo == 'long' %} pj--logo-long{% endif %}{% endif %}{% if page.gallery_mode == "slide" or page.gallery_mode == "cover" %} pj--slide{% endif %}{% if page.gallery_mode == "cover" %} pj--cover{% endif %}">
+  {% include from-home.html %}
 
   <!-- Nom du projet : en haut à droite -->
   <header class="pj-head">
@@ -98,9 +100,9 @@
 
   <!-- Barre du bas -->
   <footer class="pj-foot">
-    {% if page.foot_prev %}<a class="pj-back" href="{{ page.foot_prev.url | relative_url }}">{{ page.foot_prev.label }}</a>{% else %}<a class="pj-back" href="{{ prev_p.url | relative_url }}">Précédent</a>{% endif %}
+    {% if page.foot_prev %}<a class="pj-back" href="{{ page.foot_prev.url | relative_url }}">{{ page.foot_prev.label }}</a>{% else %}<a class="pj-back pj-arrow" href="{{ prev_p.url | relative_url }}" aria-label="Projet précédent"><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M24 4 10 18l14 14"/></svg></a>{% endif %}
     <button class="pj-more-toggle" aria-expanded="false" aria-controls="pj-more" aria-label="Lire le texte complet"><span></span><span></span></button>
-    {% if page.foot_next %}<a class="pj-next" href="{{ page.foot_next.url | relative_url }}">{{ page.foot_next.label }}</a>{% else %}<a class="pj-next" href="{{ next_p.url | relative_url }}">Suivant</a>{% endif %}
+    {% if page.foot_next %}<a class="pj-next" href="{{ page.foot_next.url | relative_url }}">{{ page.foot_next.label }}</a>{% else %}<a class="pj-next pj-arrow" href="{{ next_p.url | relative_url }}" aria-label="Projet suivant"><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M12 4l14 14-14 14"/></svg></a>{% endif %}
   </footer>
 
   <script>

@@ -124,3 +124,38 @@
 @media (max-width: 820px) {
   .pj-home { --home-top: 10vh; --home-pad: 2rem; }
 }
+
+/* Fondu entre l'accueil et la page Doppio (navigateurs récents : Chrome, Edge, Safari 18+).
+   Les deux pages l'activent ; le logo étant au même endroit des deux côtés, il reste immobile
+   pendant que les vidéos se fondent l'une dans l'autre. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: ease; }
+
+/* Logo de l'accueil dessiné directement dans la page (SVG en ligne) : il s'affiche dès la
+   première image, ce qui garde le fondu avec la page Doppio propre (pas d'apparition tardive) */
+.home-band--inverse .home-logo {
+  background: none;
+  -webkit-mask-image: none !important; mask-image: none !important;
+  display: flex; align-items: center; justify-content: center;
+}
+.home-logo .logo-inline { display: block; width: 90%; height: auto; }
+
+/* Fondu au retour depuis la page Doppio : l'image des locaux (plein écran, comme sur Doppio)
+   s'efface et laisse place à la vidéo de l'accueil ; le logo reste au-dessus, immobile */
+.home-from { display: none; }
+.from-ag .home-from {
+  display: block;
+  position: fixed; inset: 0; z-index: 1;
+  background: center / cover no-repeat;
+  pointer-events: none;
+  animation: home-from-fade .9s ease .05s forwards;
+}
+.from-ag .home-band--inverse .home-logo { z-index: 2; }
+@keyframes home-from-fade { to { opacity: 0; visibility: hidden; } }
+
+/* Retour depuis Contact : voile beige (au-dessus du logo) qui s'efface en douceur */
+.from-ct .home::after {
+  content: ""; position: fixed; inset: 0; z-index: 30;
+  background: var(--cream); pointer-events: none;
+  animation: home-from-fade .9s ease .05s forwards;
+}

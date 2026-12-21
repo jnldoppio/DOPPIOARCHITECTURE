@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/agence.css' | relative_url }}">
+  <!-- fondu avec l'accueil : on attend que le logo soit placé avant le premier affichage -->
+  <link rel="expect" href="#ag-ready" blocking="render">
+  <link rel="preload" as="image" href="{{ '/assets/images/logo-mask.svg' | relative_url }}">
   <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,12 +34,20 @@
 <body class="pj ag">
 
   <!-- Vidéo de fond -->
-  <video class="ag-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
+  <video class="ag-video" poster="{{ page.video_poster | default: '/assets/videos/office-doppio-poster.jpg' | relative_url }}" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
     <source src="{{ page.video | default: '/assets/videos/DOPPIO_PML_Stabilise.mp4' | relative_url }}" type="video/mp4">
   </video>
 
   <!-- Logo : grand au centre, puis réduit dans la bande haute -->
-  <h1 class="ag-logo"><img src="{{ '/assets/images/logo-mask.svg' | relative_url }}" alt="{{ page.title }}"></h1>
+  <h1 class="ag-logo"><span class="visually-hidden">{{ page.title }}</span>{% include logo-inline.svg %}</h1>
+
+  <!-- Contact : sous le logo une fois rétréci, en haut à droite -->
+  <address class="ag-contact" id="contact">
+    <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+    <span>200 rue du Faubourg de Roubaix<br>59800 Lille</span>
+    <a href="{{ site.social.instagram }}" target="_blank" rel="noopener">Instagram</a>
+    <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+  </address>
 
   <!-- Bouton + / × et sommaire -->
   <button class="pj-toggle" aria-expanded="false" aria-controls="pj-menu" aria-label="Ouvrir le sommaire">
@@ -82,37 +93,119 @@
          jusqu'à la bande du +, en haut à droite. */
       const lerp = (a, b, t) => a + (b - a) * t;
       const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const img = logo.querySelector('img');
+      const img = logo.querySelector('svg');
+      const contact = document.getElementById('contact');
+      const lead = document.querySelector('.ag-lead') || document.querySelector('.ag-text');
       const RATIO = 189.26 / 641.65;                      /* hauteur / largeur du logo */
       let g = null;
       function measure() {
-        const W0 = Math.min(innerWidth * .86, innerHeight * .8 / RATIO);
+        /* départ = exactement la place du logo sur l'accueil (90 % de la largeur, centré dans la vidéo),
+           pour que le fondu entre les deux pages garde le logo immobile */
+        const gut = parseFloat(getComputedStyle(body).getPropertyValue('--pj-gut')) || 12;
+        const homeTop = matchMedia('(max-width: 820px)').matches ? .10 : .12;
+        const W0 = (innerWidth - 2 * gut) * .9;
         img.style.width = W0 + 'px';
         const tr = toggle.getBoundingClientRect();
         const infoR = parseFloat(getComputedStyle(body).getPropertyValue('--pj-info-r')) || 34;
         const Hf = tr.height, Wf = Hf / RATIO;
         g = {
-          x0: (innerWidth - W0) / 2, y0: (innerHeight - W0 * RATIO) / 2,
+          x0: (innerWidth - W0) / 2, y0: innerHeight * (1 + homeTop) / 2 - W0 * RATIO / 2,
           x1: innerWidth - infoR - Wf, y1: tr.top,
-          s1: Wf / W0
+          s1: Wf / W0, h1: Hf, w1: Wf
         };
         update();
       }
       function update() {
         if (!g) return;
         const t = Math.min(1, Math.max(0, scrollY / (innerHeight * .5)));   /* transition plus courte */
-        const k = ease(t);
+        const k = t;   /* logo : mouvement régulier, sans à-coup */
         logo.style.transform = 'translate(' + lerp(g.x0, g.x1, k) + 'px,' + lerp(g.y0, g.y1, k) + 'px) scale(' + lerp(1, g.s1, k) + ')';
+        /* bloc contact : apparaît sous le logo quand il a fini de se ranger */
+        /* en bas à droite : la dernière ligne (LinkedIn) s'aligne sur le bas du texte et de la barre de défilement */
+        contact.style.top = 'auto';
+        contact.style.bottom = '32px';
+        contact.style.left = g.x1 + 'px';
+        contact.style.width = g.w1 + 'px';   /* même largeur que le logo rétréci */
+        contact.style.opacity = String(Math.max(0, (t - .7) / .3));
+        contact.style.pointerEvents = t > .9 ? 'auto' : 'none';
         const tv = Math.min(1, Math.max(0, scrollY / (innerHeight * .6)));
         video.style.opacity = String(lerp(1, .12, tv));
         hint.style.opacity = String(1 - Math.min(1, scrollY / 100));
+        body.classList.toggle('ag--top', scrollY < innerHeight * .6);
       }
+      /* petite barre de défilement bleue à gauche du texte, comme sur les projets */
+      const text = document.querySelector('.ag-text');
+      const sbar = document.createElement('span'); sbar.className = 'pj-sbar'; sbar.innerHTML = '<i></i>';
+      body.appendChild(sbar);
+      const sthumb = sbar.firstChild;
+      function updBar() {
+        const on = scrollY > innerHeight * .4 && !matchMedia('(max-width: 820px)').matches;
+        sbar.classList.toggle('is-on', on);
+        if (!on) return;
+        const tr = toggle.getBoundingClientRect();
+        const bottom = innerHeight - 32;
+        const track = (bottom - tr.bottom - 24) * .5;   /* barre raccourcie de moitié, calée en bas */
+        const top = bottom - track;
+        sbar.style.left = (text.getBoundingClientRect().left - 17) + 'px';
+        sbar.style.top = top + 'px';
+        sbar.style.height = track + 'px';
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const th = Math.max(16, track * innerHeight / document.documentElement.scrollHeight / 2);
+        sthumb.style.height = th + 'px';
+        sthumb.style.transform = 'translateY(' + ((track - th) * (max ? scrollY / max : 0)) + 'px)';
+      }
+      addEventListener('scroll', updBar, { passive: true });
+      addEventListener('resize', updBar);
       addEventListener('scroll', update, { passive: true });
+      /* défilement lent et adouci (durée en ms) */
+      function slowScroll(to, dur) {
+        const from = scrollY, t0 = performance.now();
+        const step = now => {
+          const p = Math.min(1, (now - t0) / dur);
+          scrollTo({ top: from + (to - from) * p, behavior: 'instant' });   /* vitesse constante (ignore le scroll-behavior: smooth du site) */
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      /* retour à l'accueil : on remonte d'abord (le logo reprend sa grande place, la vidéo revient),
+         puis on change de page ; le fondu se fait alors logo immobile */
+      document.querySelectorAll('a[href]').forEach(l => {
+        const u = new URL(l.href, location.href);
+        if (u.origin !== location.origin || u.pathname !== '{{ "/" | relative_url }}') return;
+        l.addEventListener('click', e => {
+          e.preventDefault();
+          /* on referme d'abord le menu (sinon il figure dans le fondu), puis on remonte */
+          const menuOpen = body.classList.contains('pj--menu');
+          setMenu(false);
+          const dur = scrollY < 2 ? 0 : Math.min(1300, 400 + scrollY * .6);
+          if (dur) slowScroll(0, dur);
+          try { sessionStorage.setItem('fromAgence', '1'); } catch (err) {}   /* l'accueil fera le fondu */
+          setTimeout(() => { location.href = l.href; }, Math.max(dur, menuOpen ? 800 : 0) + 100);
+        });
+      });
+
+      /* clic sur la vidéo (ou la flèche) : la présentation se déroule toute seule */
+      addEventListener('click', e => {
+        if (e.target.closest('.pj-toggle, .pj-menu, a, .ag-contact')) return;
+        /* la colonne de texte couvre l'écran d'ouverture par sa marge haute : seul un clic sur le texte lui-même est ignoré */
+        const t = e.target.closest('.ag-text');
+        if (t && e.target !== t) return;
+        if (body.classList.contains('pj--menu')) return;
+        /* 1er clic : la présentation se déroule ; clic suivant (hors du texte) : retour au logo et à la vidéo */
+        if (scrollY < innerHeight * .6) slowScroll(innerHeight * .8, 1300);
+        else slowScroll(0, 1300);
+      });
       addEventListener('resize', measure);
+      measure();
+      if (location.hash === '#contact') { history.replaceState(null, '', location.pathname); requestAnimationFrame(() => slowScroll(innerHeight * .8, 1300)); }
+      document.querySelectorAll('a[href$="#contact"]').forEach(l => l.addEventListener('click', e => {
+        e.preventDefault(); setMenu(false);
+        if (scrollY < innerHeight * .6) slowScroll(innerHeight * .8, 1300);
+      }));
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(measure);
-      if (img.complete) measure(); else img.addEventListener('load', measure);
     })();
   </script>
+  <span id="ag-ready" hidden></span>
 </body>
 {% endif %}
 </html>

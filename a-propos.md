@@ -1,14 +1,11 @@
 ---
-layout: project
+layout: agence           # vidéo + logo qui se loge en haut, texte qui défile au centre
 title: "Agence Doppio"
-title_logo: long         # titre remplacé par le logo en longueur (celui de l'accueil) ; true = logo carré
-gallery_mode: slide        # une image à la fois, comme les pages projets
 permalink: /a-propos/
-more_open: true          # texte long déplié à l'ouverture
+video: /assets/videos/office-doppio.mp4   # vidéo des locaux
 summary: "Studio d'architecture indépendant installé à Lille, porté par deux architectes associés."
 # liens de la barre du bas (à la place de Précédent / Suivant)
 foot_prev: { label: "Projets", url: "/projets/" }
-foot_next: { label: "Contact", url: "/contact/" }
 # Photos des locaux : déposer les fichiers dans assets/images/agence/ puis les lister ici
 # gallery:
 #   - /assets/images/agence/01.jpg
@@ -39,4 +36,4 @@ Le studio est porté par Anna Gascoin-Durlinger et Jean Lepetit, architectes ass
 
 <!-- À compléter : présentation plus détaillée des associés -->
 
-Pour toute demande de collaboration ou d'information, [contactez-nous]({{ '/contact/' | relative_url }}).
+Pour toute demande de collaboration ou d'information, [écrivez-nous](mailto:{{ site.email }}).

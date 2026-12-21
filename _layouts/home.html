@@ -10,6 +10,23 @@
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
+  <link rel="preload" as="image" href="{{ '/assets/videos/DOPPIO_PML_Stabilise-poster.jpg' | relative_url }}">
+  <!-- Retour depuis la page Doppio : on affiche d'abord l'image des locaux, qui se fond dans la vidéo de l'accueil -->
+  <script>
+    try {
+      if (sessionStorage.getItem('fromAgence') === '1' || /\/a-propos\/?$/.test(new URL(document.referrer || location.href).pathname)) {
+        document.documentElement.classList.add('from-ag');
+        setTimeout(function () { document.documentElement.classList.remove('from-ag'); }, 1300);   /* sécurité : retire l'image une fois le fondu fini */
+      }
+      /* retour depuis une autre page du site (Projets, un projet, Contact) : l'accueil apparaît en fondu depuis le fond beige */
+      else if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname !== location.pathname) {
+        document.documentElement.classList.add('from-ct');
+        setTimeout(function () { document.documentElement.classList.remove('from-ct'); }, 1300);
+      }
+      sessionStorage.removeItem('fromAgence');
+    } catch (e) {}
+  </script>
+  <link rel="preload" as="image" href="{{ '/assets/images/logo-mask.svg' | relative_url }}">
   <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,11 +78,12 @@
     <!-- Bandeau logo + vidéo.
          home-band--inverse : vidéo plein cadre, logo bleu posé dessus.
          Retirer cette classe : logo découpé, vidéo visible dans les traits. -->
+    <div class="home-from" aria-hidden="true" style="background-image:url('{{ '/assets/videos/office-doppio-poster.jpg' | relative_url }}')"></div>
     <div class="home-band home-band--inverse">
-      <video class="home-fill" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
+      <video class="home-fill" poster="{{ '/assets/videos/DOPPIO_PML_Stabilise-poster.jpg' | relative_url }}" autoplay muted loop playsinline preload="auto" aria-hidden="true" controlslist="nodownload noplaybackrate" disablepictureinpicture>
         <source src="{{ '/assets/videos/DOPPIO_PML_Stabilise.mp4' | relative_url }}" type="video/mp4">
       </video>
-      <div class="home-logo" aria-hidden="true"></div>
+      <div class="home-logo" aria-hidden="true">{% include logo-inline.svg %}</div>
     </div>
   </main>
 
@@ -82,6 +100,18 @@
       }
       toggle.addEventListener('click', () => setMenu(!body.classList.contains('pj--menu')));
       document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+      /* vers la page Doppio : on referme d'abord le menu, pour que le fondu se fasse logo immobile */
+      document.querySelectorAll('a[href]').forEach(l => {
+        const u = new URL(l.href, location.href);
+        if (u.origin !== location.origin || u.pathname !== '{{ "/a-propos/" | relative_url }}') return;
+        l.addEventListener('click', e => {
+          if (!body.classList.contains('pj--menu')) return;
+          e.preventDefault();
+          setMenu(false);
+          setTimeout(() => { location.href = l.href; }, 800);
+        });
+      });
     })();
   </script>
 </body>
