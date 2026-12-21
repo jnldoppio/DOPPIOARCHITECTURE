@@ -17,6 +17,8 @@
   <h1 class="mt-logo"><span class="mt-hidden">Doppio Architecture</span>{% include logo-inline.svg %}</h1>
 
   <section class="mt-contact" aria-label="Contact">
+    <p class="mt-eyebrow">Site en construction</p>
+    <p class="mt-title">Doppio is coming</p>
     <p class="mt-lead">Pour un projet, une collaboration ou une demande d'information,<br>écrivez-nous ou passez à l'agence.</p>
     <dl class="mt-facts">
       <div><dt>Email</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div>
@@ -51,6 +53,8 @@
     opacity: 0; visibility: hidden; transform: translateY(12px);
     transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
   }
+  .mt-eyebrow { margin: 0 0 .6em; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--blue); }
+  .mt-title { margin: 0 0 .9em; font-family: var(--font-display, inherit); font-weight: 700; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1; letter-spacing: -.02em; color: var(--blue); }
   .mt-lead { margin: 0 0 1.2em; font-size: 19px; line-height: 1.4; font-weight: 500; }
   .mt-facts { margin: 0; }
   .mt-facts div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .35em 0; border-top: 1px solid var(--line); }
