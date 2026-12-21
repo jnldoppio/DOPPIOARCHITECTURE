@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Playshop — Doppio</title>
+  <!--
+    DOPPIO PLAYSHOP — lecteur des présentations clients chiffrées.
+    Le code saisi sur la page d'accueil (ou passé en lien : /playshop/#code=...)
+    sert à retrouver la présentation et à la déchiffrer dans le navigateur.
+    Les présentations chiffrées sont dans playshop/p/<identifiant>/ (voir _playshop/chiffrer.js).
+  -->
+  <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Mulish:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="moteur/playshop.css">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo-symbol.svg">
+  <style>
+    .psv-load { position: fixed; inset: 0; z-index: 100; background: #ECE7DC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; transition: opacity .6s ease; }
+    .psv-load img { width: min(60vw, 560px); height: auto; }
+    .psv-load p { margin: 0; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #6e6a5e; }
+    .psv-bar { width: min(60vw, 560px); height: 2px; background: rgba(0, 0, 255, .12); }
+    .psv-bar i { display: block; height: 100%; width: 0; background: #0000FF; transition: width .2s ease; }
+    .psv-load.is-out { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="psv-load" id="psv-load">
+    <img src="moteur/images/playshop.svg" alt="Playshop">
+    <div class="psv-bar"><i id="psv-bar"></i></div>
+    <p id="psv-msg">Ouverture de la présentation</p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    /* Doivent rester identiques à _playshop/chiffrer.js et à la page de maintenance */
+    var SALT = 'doppio-playshop-v1', ITER = 300000, STORE = 'doppio-playshop-code';
+
+    function norm(c) { return String(c).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+    function fail() {
+      try { sessionStorage.removeItem(STORE); } catch (e) {}
+      location.replace('/?playshop=erreur');
+    }
+
+    /* code : lien direct (#code=...) ou saisi sur l'accueil */
+    var code = null, m = location.hash.match(/code=([^&]+)/);
+    if (m) {
+      code = decodeURIComponent(m[1]);
+      try { sessionStorage.setItem(STORE, code); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+    } else {
+      try { code = sessionStorage.getItem(STORE); } catch (e) {}
+    }
+    if (!code || !window.crypto || !crypto.subtle) { location.replace('/?playshop'); return; }
+
+    var bar = document.getElementById('psv-bar');
+    var enc = new TextEncoder();
+
+    crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveBits'])
+      .then(function (base) {
+        return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(SALT), iterations: ITER, hash: 'SHA-256' }, base, 384);
+      })
+      .then(function (bits) {
+        var id = hex(bits.slice(32, 48));
+        return crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']).then(function (key) {
+          var dir = 'p/' + id + '/';
+          function open(name) {
+            return fetch(dir + name).then(function (r) {
+              if (!r.ok) throw new Error('absent');
+              return r.arrayBuffer();
+            }).then(function (buf) {
+              return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+            });
+          }
+          return open('data.bin').then(function (plain) {
+            var M = JSON.parse(new TextDecoder().decode(plain));
+            var names = Object.keys(M.files), done = 0, urls = {};
+            /* images : déchiffrées une à une, en parallèle limité */
+            var queue = names.slice(), running = [];
+            function next() {
+              var rel = queue.shift(); if (!rel) return Promise.resolve();
+              var bin = M.files[rel];
+              return open(bin).then(function (b) {
+                urls[rel] = URL.createObjectURL(new Blob([b], { type: (M.types && M.types[bin]) || 'image/jpeg' }));
+                done++; bar.style.width = (done / names.length * 100) + '%';
+                return next();
+              });
+            }
+            for (var k = 0; k < 4; k++) running.push(next());
+            return Promise.all(running).then(function () {
+              (function swap(o) {
+                if (Array.isArray(o)) o.forEach(function (v, i) { if (typeof v === 'string' && urls[v]) o[i] = urls[v]; else swap(v); });
+                else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string' && urls[v]) o[k] = urls[v]; else swap(v); });
+              })(M.presentation);
+              window.PLAYSHOP = M.presentation;
+              var s = document.createElement('script');
+              s.src = 'moteur/playshop.js';
+              s.onload = function () {
+                var l = document.getElementById('psv-load');
+                l.classList.add('is-out'); setTimeout(function () { l.remove(); }, 700);
+              };
+              document.body.appendChild(s);
+            });
+          });
+        });
+      })
+      .catch(fail);
+  })();
+  </script>
+</body>
+</html>

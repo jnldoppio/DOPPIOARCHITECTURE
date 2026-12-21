@@ -4,6 +4,8 @@
   Un clic n'importe où : la vidéo s'efface, le logo se range en haut à droite
   et les coordonnées de contact apparaissent (comme la page Contact).
   Un nouveau clic (hors liens) ramène à la vidéo.
+  En bas à gauche, PLAYSHOP (présentations clients) : un clic l'amène au centre avec une barre
+  pour saisir le code du projet, qui ouvre la présentation sur /playshop/.
   Fichier autonome : ses styles et son script sont ici, il ne dépend d'aucune autre page.
   Ancienne version (« Doppio is coming ») : _brand/maintenance-ancienne.html
 {% endcomment %}
@@ -26,6 +28,21 @@
       <div><dt>Réseaux</dt><dd><a href="{{ site.social.instagram }}" target="_blank" rel="noopener">Instagram</a> / <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">LinkedIn</a></dd></div>
     </dl>
   </section>
+
+  {% comment %}
+    PLAYSHOP — accès client aux présentations (en bas à gauche, avec les coordonnées).
+    Un clic : le mot vient au centre et une barre demande le code du projet.
+    Le code ouvre /playshop/, qui déchiffre la présentation (voir _playshop/chiffrer.js).
+  {% endcomment %}
+  <button type="button" class="mt-ps-word" aria-label="Playshop — présentations clients">{% include playshop-word.svg %}</button>
+  <form class="mt-ps-form" autocomplete="off" novalidate>
+    <label class="mt-hidden" for="mt-ps-code">Code projet</label>
+    <div class="mt-ps-field">
+      <input id="mt-ps-code" name="code" type="text" placeholder="Votre code projet" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <button type="submit" aria-label="Ouvrir la présentation">→</button>
+    </div>
+    <p class="mt-ps-msg" aria-live="polite">Le code vous a été transmis par l'agence.</p>
+  </form>
 </div>
 
 <style>
@@ -66,6 +83,46 @@
   /* état « contact » */
   .mt--contact .mt-band { opacity: 0; }
   .mt--contact .mt-contact { opacity: 1; visibility: visible; transform: none; transition: opacity .6s ease .45s, transform .6s ease .45s, visibility 0s; }
+  /* ---------- Playshop : en bas à gauche, au centre quand on clique ---------- */
+  .mt-ps-word {
+    position: fixed; top: 0; left: 0; z-index: 3; margin: 0; padding: 0; border: 0; background: none;
+    line-height: 0; cursor: pointer; transform-origin: 0 0; will-change: transform;
+    opacity: 0; visibility: hidden;
+    transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .6s ease, visibility 0s linear .6s;
+  }
+  .mt-ps-word svg { display: block; height: auto; overflow: visible; }
+  .mt-ps-word:focus-visible { outline: 2px solid var(--blue); outline-offset: 8px; }
+  .mt-ps-form {
+    position: fixed; left: 50%; z-index: 3; width: min(34rem, 86vw); margin: 0; cursor: auto;
+    transform: translate(-50%, 14px); opacity: 0; visibility: hidden;
+    transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s;
+  }
+  .mt-ps-field { display: flex; align-items: center; gap: 1rem; border-bottom: 2px solid var(--blue); }
+  .mt-ps-field input {
+    flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: .45em 0;
+    font: inherit; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: .08em; color: var(--blue); text-align: center;
+  }
+  .mt-ps-field input::placeholder { color: var(--muted); letter-spacing: .04em; }
+  .mt-ps-field button {
+    flex: none; width: 2.4rem; height: 2.4rem; margin-bottom: .35rem; border: 0; border-radius: 50%;
+    background: var(--blue); color: #f9f7f2; font-size: 1.25rem; line-height: 1; cursor: pointer;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .mt-ps-field button:hover { transform: translateX(3px); }
+  .mt-ps-field button[disabled] { opacity: .45; cursor: wait; }
+  .mt-ps-msg { margin: .8em 0 0; text-align: center; font-size: 14px; color: var(--muted); min-height: 1.4em; }
+  .mt-ps-form.is-error .mt-ps-msg { color: var(--blue); }
+  .mt-ps-form.is-error .mt-ps-field { animation: mt-shake .4s ease; }
+  @keyframes mt-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+  /* état « contact » : le mot apparaît en bas à gauche */
+  .mt--contact .mt-ps-word { opacity: 1; visibility: visible; transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .6s ease .45s, visibility 0s; }
+  /* état « playshop » : les coordonnées s'effacent, le mot vient au centre, la barre de code apparaît */
+  .mt--ps .mt-contact { opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
+  .mt--ps .mt-ps-word { cursor: default; }
+  .mt--ps .mt-ps-form { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .6s ease .55s, transform .6s ease .55s, visibility 0s; }
+  .mt--leaving { opacity: 0; transition: opacity .5s ease; }
+
   @media (max-width: 820px) {
     .mt { --top: 10vh; --small-h: 2.4rem; --col: auto; }
     .mt-contact { left: var(--gut); right: var(--gut); bottom: 24px; font-size: 15px; }
@@ -73,7 +130,7 @@
     .mt-lead br { display: none; }
     .mt-facts div { grid-template-columns: 6.5rem 1fr; }
   }
-  @media (prefers-reduced-motion: reduce) { .mt-logo, .mt-band, .mt-contact { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .mt-logo, .mt-band, .mt-contact, .mt-ps-word, .mt-ps-form { transition: none !important; } }
 </style>
 
 <script>
@@ -83,6 +140,14 @@
     var svg = logo.querySelector('svg');
     var RATIO = 189.26 / 641.65;                 /* hauteur / largeur du logo */
     var big, small;
+
+    /* Playshop */
+    var word = mt.querySelector('.mt-ps-word'), wsvg = word.querySelector('svg');
+    var form = mt.querySelector('.mt-ps-form'), input = form.querySelector('input'), go = form.querySelector('button');
+    var msg = form.querySelector('.mt-ps-msg'), MSG0 = msg.textContent;
+    var WR = 147.72 / 902.25;                    /* hauteur / largeur du mot PLAYSHOP */
+    var wBig, wSmall;
+
     function measure() {
       var cs = getComputedStyle(mt);
       var gut = 12;
@@ -95,20 +160,87 @@
       mt.appendChild(probe); var h = probe.getBoundingClientRect().height; mt.removeChild(probe);
       var w = h / RATIO;
       small = { x: innerWidth - 34 - w, y: gut + 20, s: w / W0 };   /* en haut à droite */
+
+      /* PLAYSHOP : grand au centre (état code), petit en bas à gauche (état contact) */
+      var mobile = innerWidth <= 820;
+      var B = mobile ? innerWidth * .84 : Math.min(innerWidth * .62, 1100);
+      wsvg.style.width = B + 'px';
+      wBig = { x: (innerWidth - B) / 2, y: innerHeight * .42 - B * WR / 2, s: 1 };
+      var sw = mobile ? 26 / WR : Math.max(230, Math.min(innerWidth * .2, 430));
+      wSmall = mobile ? { x: gut, y: gut + 20 + (h - 26) / 2, s: sw / B }
+                      : { x: 34, y: innerHeight - 74 - sw * WR, s: sw / B };
+      form.style.top = (wBig.y + B * WR + Math.max(28, innerHeight * .05)) + 'px';
       place(true);
     }
-    function place(instant) {
-      var p = mt.classList.contains('mt--contact') ? small : big;
-      if (instant) logo.style.transition = 'none';
-      logo.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + p.s + ')';
-      if (instant) { logo.getBoundingClientRect(); logo.style.transition = ''; }
+    function tr(el, p, instant) {
+      if (instant) el.style.transition = 'none';
+      el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + p.s + ')';
+      if (instant) { el.getBoundingClientRect(); el.style.transition = ''; }
     }
+    function place(instant) {
+      tr(logo, mt.classList.contains('mt--contact') ? small : big, instant);
+      tr(word, mt.classList.contains('mt--ps') ? wBig : wSmall, instant);
+    }
+    function openPs(instant) {
+      mt.classList.add('mt--contact', 'mt--ps'); place(instant);
+      setTimeout(function () { input.focus({ preventScroll: true }); }, instant ? 0 : 900);
+    }
+    function closePs() {
+      mt.classList.remove('mt--ps'); form.classList.remove('is-error'); msg.textContent = MSG0; input.blur(); place(false);
+    }
+
     mt.addEventListener('click', function (e) {
-      if (e.target.closest('a, .mt-contact')) return;   /* liens et texte : rien */
+      if (e.target.closest('.mt-ps-form')) return;                 /* barre de code : rien */
+      if (e.target.closest('.mt-ps-word')) {                        /* le mot : vient au centre */
+        if (!mt.classList.contains('mt--ps')) openPs(false);
+        return;
+      }
+      if (mt.classList.contains('mt--ps')) { closePs(); return; }   /* clic ailleurs : retour aux coordonnées */
+      if (e.target.closest('a, .mt-contact')) return;               /* liens et texte : rien */
       mt.classList.toggle('mt--contact');
       place(false);
     });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && mt.classList.contains('mt--ps')) closePs(); });
+
+    /* code projet → identifiant de la présentation (mêmes réglages que _playshop/chiffrer.js) */
+    var SALT = 'doppio-playshop-v1', ITER = 300000, STORE = 'doppio-playshop-code';
+    function norm(c) { return String(c).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+    function error(t) {
+      form.classList.remove('is-error'); void form.offsetWidth; form.classList.add('is-error');
+      msg.textContent = t; go.disabled = false; input.select();
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = input.value;
+      if (norm(code).length < 6) { error('Saisissez le code reçu de l\'agence.'); return; }
+      if (!window.crypto || !crypto.subtle) { error('Votre navigateur ne permet pas d\'ouvrir la présentation.'); return; }
+      go.disabled = true; form.classList.remove('is-error'); msg.textContent = 'Vérification…';
+      var enc = new TextEncoder();
+      crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveBits'])
+        .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(SALT), iterations: ITER, hash: 'SHA-256' }, k, 384); })
+        .then(function (bits) { return fetch('/playshop/p/' + hex(bits.slice(32, 48)) + '/data.bin', { method: 'HEAD', cache: 'no-store' }); })
+        .then(function (r) {
+          if (!r.ok) throw new Error('inconnu');
+          try { sessionStorage.setItem(STORE, code); } catch (err) {}
+          msg.textContent = 'Ouverture…';
+          mt.classList.add('mt--leaving');
+          setTimeout(function () { location.href = '/playshop/'; }, 450);
+        })
+        .catch(function () { error('Ce code ne correspond à aucune présentation.'); });
+    });
+    input.addEventListener('input', function () { if (form.classList.contains('is-error')) { form.classList.remove('is-error'); msg.textContent = MSG0; } });
+
     addEventListener('resize', function () { measure(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) { mt.classList.remove('mt--leaving'); go.disabled = false; msg.textContent = MSG0; } });
     measure();
+
+    /* arrivée depuis /playshop/ (code absent ou refusé) : ouvrir directement la barre de code */
+    var q = new URLSearchParams(location.search);
+    if (q.has('playshop')) {
+      openPs(true);
+      if (q.get('playshop') === 'erreur') { msg.textContent = 'Ce code ne correspond à aucune présentation.'; form.classList.add('is-error'); }
+      history.replaceState(null, '', location.pathname);
+    }
   })();
 </script>
