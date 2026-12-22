@@ -81,7 +81,7 @@
       imgs.forEach((im, k) => { const f = fig(im, k); f.style.transitionDelay = (k * 50) + 'ms'; g.appendChild(f); });
       media.appendChild(g);
     } else if (mode === 'plan') {
-      const box = el('div', 'ps-planbox');
+      const box = el('div', 'ps-planbox' + (c.rond ? ' is-round' : ''));
       const img = el('img'); img.src = imgs[0] && imgs[0].src; img.alt = (imgs[0] && imgs[0].legende) || ''; img.dataset.k = 0;
       box.appendChild(img);
       (c.reperes || []).forEach((r, k) => {
