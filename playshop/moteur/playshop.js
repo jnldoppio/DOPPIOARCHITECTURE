@@ -22,7 +22,8 @@
   document.title = (P.projet || 'Présentation') + ' — Doppio';
 
   /* ---------- Squelette ---------- */
-  const head = el('h1', 'ps-head', esc(P.projet));
+  /* nom du projet en haut à droite ; « entete: false » dans presentation.js pour le masquer */
+  const head = el('h1', 'ps-head' + (P.entete === false ? ' is-hidden' : ''), esc(P.projet));
   const toggle = el('button', 'ps-toggle', '<span></span><span></span>');
   toggle.setAttribute('aria-label', 'Ouvrir le sommaire');
   toggle.setAttribute('aria-expanded', 'false');
@@ -77,7 +78,7 @@
     } else if (mode === 'ouverture' || mode === 'fin') {
       if (imgs[0]) media.appendChild(fig(imgs[0], 0));
     } else if (mode === 'grid') {
-      const g = el('div', 'ps-grid');
+      const g = el('div', 'ps-grid' + (c.carre ? ' is-carre' : ''));
       imgs.forEach((im, k) => { const f = fig(im, k); f.style.transitionDelay = (k * 50) + 'ms'; g.appendChild(f); });
       media.appendChild(g);
     } else if (mode === 'plan') {
