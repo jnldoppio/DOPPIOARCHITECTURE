@@ -13,7 +13,8 @@
   -->
   <link rel="stylesheet" href="https://use.typekit.net/bet3nye.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&family=Mulish:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="moteur/playshop.css">
+  <!-- moteur rechargé à chaque ouverture (évite qu'un navigateur garde une ancienne version en cache) -->
+  <script>document.write('<link rel="stylesheet" href="moteur/playshop.css?v=' + Date.now() + '">');</script>
   <link rel="icon" type="image/svg+xml" href="/assets/images/logo-symbol.svg">
   <style>
     .psv-load { position: fixed; inset: 0; z-index: 100; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; transition: opacity .6s ease; }
@@ -67,7 +68,7 @@
         return crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']).then(function (key) {
           var dir = 'p/' + id + '/';
           function open(name) {
-            return fetch(dir + name).then(function (r) {
+            return fetch(dir + name, { cache: 'no-cache' }).then(function (r) {
               if (!r.ok) throw new Error('absent');
               return r.arrayBuffer();
             }).then(function (buf) {
@@ -96,7 +97,7 @@
               })(M.presentation);
               window.PLAYSHOP = M.presentation;
               var s = document.createElement('script');
-              s.src = 'moteur/playshop.js';
+              s.src = 'moteur/playshop.js?v=' + Date.now();
               s.onload = function () {
                 var l = document.getElementById('psv-load');
                 l.classList.add('is-out'); setTimeout(function () { l.remove(); }, 700);
