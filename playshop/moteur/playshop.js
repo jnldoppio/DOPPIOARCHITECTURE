@@ -14,6 +14,12 @@
   const body = document.body;
   const CH = P.chapitres || [];
   const N = CH.length;
+  /* « suite: true » : la page continue le chapitre précédent (même titre, même numéro, pas de ligne dans le menu) */
+  const G = []; let ng = -1;
+  CH.forEach((c, i) => { if (!c.suite || i === 0) ng++; G[i] = ng; });
+  const NG = ng + 1;
+  const HEAD = []; CH.forEach((c, i) => { if (HEAD[G[i]] === undefined) HEAD[G[i]] = i; });
+  const titreDe = i => CH[HEAD[G[i]]].titre;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -31,6 +37,7 @@
   const menu = el('nav', 'ps-menu'); menu.setAttribute('aria-label', 'Chapitres');
   const ol = el('ol');
   CH.forEach((c, i) => {
+    if (HEAD[G[i]] !== i) return;              /* page de suite : pas de ligne dans le menu */
     const li = el('li');
     const a = el('a', '', '<span class="rl">' + esc(c.titre) + '</span><span class="rl rl2" aria-hidden="true">' + esc(c.titre) + '</span>');
     a.href = '#' + (c.id || 'c' + i); a.dataset.i = i;
@@ -50,7 +57,7 @@
   const lb = el('div', 'ps-lb', '<img alt=""><button class="ps-lb-close" aria-label="Fermer"><span></span><span></span></button><p class="ps-lb-cap"></p>');
   lb.hidden = true;
 
-  body.append(head, toggle, menu, chapters, foot, hint, lb);
+  body.append(head, toggle, menu, chapters, foot, lb);   /* plus d'invitation « molette ou flèches » */
 
   /* ---------- Chapitres ---------- */
   const state = []; // par chapitre : { mode, steps, step, figs, ... }
@@ -119,8 +126,8 @@
 
     /* texte */
     const txt = el('div', 'ps-text');
-    let h = '<span class="ps-num">' + pad(i + 1) + ' / ' + pad(N) + '</span>';
-    h += '<h2 class="ps-chtitle">' + esc(c.titre) + '</h2>';
+    let h = '<span class="ps-num">' + pad(G[i] + 1) + ' / ' + pad(NG) + '</span>';
+    h += '<h2 class="ps-chtitle">' + esc(titreDe(i)) + '</h2>';
     if (c.lead) h += '<p class="ps-lead">' + c.lead + '</p>';
     h += paras(c.texte);
     if (c.pastilles) h += '<ul class="ps-chips">' + c.pastilles.map(([col, lab]) => '<li><i style="background:' + esc(col) + '"></i>' + esc(lab) + '</li>').join('') + '</ul>';
@@ -223,7 +230,7 @@
     });
     const st = state[i];
     setStep(i, step === 'last' ? st.steps - 1 : (step || 0));
-    links.forEach((a, j) => a.classList.toggle('is-current', j === i));
+    links.forEach(a => a.classList.toggle('is-current', G[+a.dataset.i] === G[i]));
     if (st.mode === 'grid') st.media.scrollTop = fromBefore ? 0 : st.media.scrollHeight;
     if (st.mode === 'compare') setTimeout(() => sweep(st), 500);
     const id = CH[i].id || 'c' + i;
@@ -245,8 +252,8 @@
   function updateFoot() {
     if (cur < 0) return;
     const st = state[cur];
-    where.innerHTML = '<b>' + pad(cur + 1) + '</b> — ' + esc(CH[cur].titre) + (st.steps > 1 ? ' · ' + (st.step + 1) + ' / ' + st.steps : '');
-    count.textContent = pad(cur + 1) + ' / ' + pad(N);
+    where.innerHTML = '<b>' + pad(G[cur] + 1) + '</b> — ' + esc(titreDe(cur)) + (st.steps > 1 ? ' · ' + (st.step + 1) + ' / ' + st.steps : '');
+    count.textContent = pad(G[cur] + 1) + ' / ' + pad(NG);
     btnPrev.disabled = cur === 0 && st.step === 0;
     btnNext.disabled = cur === N - 1 && st.step === st.steps - 1;
     const frac = (cur + (st.step + 1) / st.steps) / N;

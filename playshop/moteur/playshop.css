@@ -251,23 +251,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-touch-
 .ps-planbox.is-round img { border-radius: 50%; }
 .ps-head.is-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ps-pin {
+  /* repère = chiffre bleu seul, sans pastille */
   position: absolute;
   width: 34px; height: 34px;
   margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: var(--blue);
-  color: var(--cream);
+  padding: 0; border: 0;
+  background: none;
+  color: var(--blue);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 24px;
   line-height: 34px;
   text-align: center;
-  box-shadow: 0 0 0 0 rgba(0, 0, 255, .45);
-  animation: ps-ping 2.6s ease-out infinite;
-  transition: transform .2s ease;
+  cursor: pointer;
+  transition: transform .2s ease, color .2s ease;
 }
-.ps-pin:hover, .ps-pin.is-on { transform: scale(1.18); animation: none; background: var(--ink); }
-@keyframes ps-ping { 0% { box-shadow: 0 0 0 0 rgba(0, 0, 255, .45); } 70%, 100% { box-shadow: 0 0 0 16px rgba(0, 0, 255, 0); } }
+.ps-pin:hover, .ps-pin.is-on { transform: scale(1.25); color: var(--ink); }
 .ps-pinlist { list-style: none; padding: 0; margin: 1em 0 0; counter-reset: pin; }
 .ps-pinlist li {
   counter-increment: pin;
